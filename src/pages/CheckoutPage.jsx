@@ -20,7 +20,7 @@ export default function CheckoutPage() {
   const [draft, setDraft] = useState(EMPTY_DRAFT);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState(null);
 
   const errors = useMemo(() => validateOrder(draft), [draft]);
   const totals = useMemo(() => computeCartTotals(items), [items]);
@@ -39,16 +39,17 @@ export default function CheckoutPage() {
     e.preventDefault();
     setSubmitted(true);
     if (Object.keys(errors).length > 0 || items.length === 0) return;
-    setOrderPlaced(true);
+    // Сохраняем итог до очистки корзины, иначе сумма будет 0.
+    setPlacedOrder({ fullName: draft.fullName, total: totals.total });
     clearCart();
   };
 
-  if (orderPlaced) {
+  if (placedOrder) {
     return (
       <section>
         <h1>Оформление</h1>
         <p role="status" className={styles.success}>
-          Спасибо, {draft.fullName}! Заказ на сумму {formatPrice(totals.total)} оформлен.
+          Спасибо, {placedOrder.fullName}! Заказ на сумму {formatPrice(placedOrder.total)} оформлен.
         </p>
         <Link to="/">Вернуться в каталог</Link>
       </section>
