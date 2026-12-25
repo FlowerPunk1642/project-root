@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { useCartContext } from '../../context/CartContext.jsx';
+import { formatPrice } from '../../utils/formatters.js';
 import styles from './Layout.module.css';
 
 function navClass({ isActive }) {
@@ -6,6 +8,10 @@ function navClass({ isActive }) {
 }
 
 export default function Layout() {
+  const { items } = useCartContext();
+  const count = items.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
@@ -25,9 +31,10 @@ export default function Layout() {
         </nav>
       </header>
 
-      <aside className={styles.sidebar} aria-label="Фильтры">
-        <h2>Фильтры</h2>
-        <p>Категории и цена появятся здесь.</p>
+      <aside className={styles.sidebar} aria-label="Сводка корзины">
+        <h2>Корзина</h2>
+        <p>Товаров: {count}</p>
+        <p>Сумма: {formatPrice(subtotal)}</p>
       </aside>
 
       <main className={styles.main}>

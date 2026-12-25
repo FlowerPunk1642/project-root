@@ -24,9 +24,10 @@ function wait(ms, signal) {
   });
 }
 
-export async function fetchProducts({ signal } = {}) {
+export async function fetchProducts({ signal, query = '' } = {}) {
   await wait(DELAY_MS, signal);
-  return PRODUCTS.map((p) => ({ ...p }));
+  const q = query.trim().toLowerCase();
+  return PRODUCTS.filter((p) => p.title.toLowerCase().includes(q)).map((p) => ({ ...p }));
 }
 
 export async function fetchProductById(id, { signal } = {}) {
@@ -37,3 +38,5 @@ export async function fetchProductById(id, { signal } = {}) {
   }
   return { ...product };
 }
+
+export const CATEGORIES = [...new Set(PRODUCTS.map((p) => p.category))];

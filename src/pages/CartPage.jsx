@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
+import { useMemo } from 'react';
 import { useCartContext } from '../context/CartContext.jsx';
 import { formatPrice } from '../utils/formatters.js';
+import { computeCartTotals, DISCOUNT_RATE, DISCOUNT_THRESHOLD, VAT_RATE } from '../utils/calculations.js';
 import { PLACEHOLDER_IMAGE } from '../utils/placeholder.js';
 
 export default function CartPage() {
   const { items, changeQuantity, removeItem, clearCart } = useCartContext();
+  const totals = useMemo(() => computeCartTotals(items), [items]);
 
   if (items.length === 0) {
     return (
@@ -16,7 +19,6 @@ export default function CartPage() {
     );
   }
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
 
   return (
     <section>
@@ -50,9 +52,22 @@ export default function CartPage() {
           </li>
         ))}
       </ul>
-      <p>
-        <strong>Подытог: {formatPrice(subtotal)}</strong>
-      </p>
+      <dl>
+        <dt>Подытог</dt>
+        <dd>{formatPrice(totals.subtotal)}</dd>
+        <dt>
+          Скидка {DISCOUNT_RATE * 100}% (от {formatPrice(DISCOUNT_THRESHOLD)})
+        </dt>
+        <dd>−{formatPrice(totals.discount)}</dd>
+        <dt>НДС {VAT_RATE * 100}% (включён)</dt>
+        <dd>{formatPrice(totals.vat)}</dd>
+        <dt>
+          <strong>Итого</strong>
+        </dt>
+        <dd>
+          <strong>{formatPrice(totals.total)}</strong>
+        </dd>
+      </dl>
       <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <button type="button" onClick={clearCart}>
           Очистить корзину
